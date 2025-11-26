@@ -1,14 +1,40 @@
-from typing import List, Optional, Dict
+from typing import Dict, List, Optional
 import psycopg2
 
-class DBManager:
-    """Класс для работы с БД PostgreSQL"""
+
+class DBConnection:
+    """Класс для управления подключением к БД PostgreSQL"""
 
     def __init__(self, db_params: Dict):
-        self.conn = psycopg2.connect(**db_params)
+        """
+        Инициализация подключения.
+
+        :param db_params: Словарь с параметрами подключения
+        """
+        try:
+            self.conn = psycopg2.connect(**db_params)
+        except psycopg2.Error as e:
+            print(f"Ошибка подключения к базе данных: {e}")
+            self.conn = None
 
     def close(self):
-        self.conn.close()
+        """Закрытие подключения к БД"""
+        if self.conn:
+            self.conn.close()
+
+
+class DBManager:
+    """Класс для работы с таблицами и SQL-запросами"""
+
+    def __init__(self, connection: DBConnection):
+        """
+        Инициализация менеджера БД.
+
+        :param connection: Экземпляр DBConnection
+        """
+        if not connection.conn:
+            raise ValueError("Нет подключения к базе данных")
+        self.conn = connection.conn
 
     def get_companies_and_vacancies_count(self) -> List[tuple]:
         """Список компаний и количество вакансий"""

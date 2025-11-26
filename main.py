@@ -3,8 +3,9 @@ from dotenv import load_dotenv
 import psycopg2
 
 from src.api import HeadHunterApi
-from src.db_manager import DBManager
+from src.db_manager import DBManager, DBConnection
 from src.saver import create_database, create_tables, save_employer_to_db, save_vacancies_to_db
+
 
 def main():
     load_dotenv()
@@ -18,6 +19,7 @@ def main():
 
     # Создание базы
     create_database(db_params, db_name)
+
     db_params["database"] = db_name
     conn = psycopg2.connect(**db_params)
     create_tables(conn)
@@ -34,6 +36,7 @@ def main():
 
     conn.close()
 
+
 def user_interface():
     load_dotenv()
     db_params = {
@@ -42,7 +45,12 @@ def user_interface():
         "user": os.getenv("DB_USER"),
         "password": os.getenv("DB_PASSWORD")
     }
-    db = DBManager(db_params)
+    connection = DBConnection(db_params)
+    if not connection.conn:
+        return
+
+    db = DBManager(connection)
+
     while True:
         print("""
 1. Компании и количество вакансий
@@ -76,6 +84,7 @@ def user_interface():
             break
         else:
             print("Неверный выбор!")
+
 
 if __name__ == "__main__":
     main()

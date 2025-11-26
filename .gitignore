@@ -137,3 +137,16 @@ cython_debug/
 .vscode/
 *.sublime-project
 *.sublime-workspace
+
+__pycache__/
+*.py[cod]
+*.so
+.env
+.venv/
+*.sqlite3
+*.log
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
